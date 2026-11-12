@@ -261,9 +261,7 @@ var stockTracker = function(){
   var idx=0,price,amount;
   var j,totalvalues;
   var totalPerStock = 0;
-  if(!window.stockdata){
-  	window.stockdata = {};
-  }
+
   // got stock data- need to analyse
   // console.log(new Date()+': attempting analysis');
   // object for stock market
@@ -273,58 +271,73 @@ var stockTracker = function(){
     if(!xTesting.hasOwnProperty(i)){continue;}
     // console.log(`checking ${i} (${xTesting[i].symbol})`);
 
-    // array so we can get data to iterate over
-    if(!stockdata.hasOwnProperty(i)){stockdata[i] = [];}
-    // units don't matter.  the trend will
-    stockdata[i].push(xTesting[i].val);
-	  totalvalues = stockdata[i].length;
+	  totalvalues = xTesting[i].vals.length;
 	
 	  // 1 is not a trend...
 	  if(totalvalues===1 || totalvalues<actionMiminum){
 		  // console.log(`  - setting initial values for ${i} <-- total value = ${totalvalues}`);
       continue;
     }	
-		// keep only last X
-		if(totalvalues>6){
-	      stockdata[i].shift();
-		}
 	
     trend = 0;
     prev='';
     // iterate over what we've seen and see if last 5 (minimum) are up/down and buy/sell accordingly
-    for(j=totalvalues-1;j>=0;j--){
+    for(j=0;j<=totalvalues-1;j++){
+    	// got enough data
+    	if(j>actionMiminum){continue;}
       // initial value in data
       if(prev === ''){
 
-      	prev=stockdata[i][j];
+      	prev=xTesting[i].vals[j];
       	continue;
       }
 
-      if(stockdata[i][j]>prev){trend--;}
-      else{trend++;}
-     	prev=stockdata[i][j];
- 
+      // console.log(` ${xTesting[i].symbol},${prev.toFixed(2)} => ${xTesting[i].vals[j].toFixed(2)}.  Trend (pre-calc): ${trend}`);
+
+      // log trend for buying/selling
+      // working backwards.  values increasing are actually downwards data in forward
+      if(xTesting[i].vals[j]>prev){
+      	trend--;
+     	}
+     	// working backwards this is stock going up
+      else if(xTesting[i].vals[j]<prev){
+      	trend++;
+      }
+      // console.log(` ${xTesting[i].symbol},${prev.toFixed(2)} => ${xTesting[i].vals[j].toFixed(2)}.  Trend (post-calc): ${trend}`);
+      // store current value for next iteration
+     	prev=xTesting[i].vals[j];
 		}
+ 			// console.log(xTesting[i]);
 
-		console.log(`Ticker:  ${i}, trend: ${trend}, minimumaction: ${actionMiminum}`);
-
-
+		// console.log(`Ticker:  ${xTesting[i].symbol}, trend: ${trend}, ABS(trend):${Math.abs(trend)},ABS(trend)>=actionMiminum:${Math.abs(trend)>=actionMiminum}, actionMiminum: ${actionMiminum}`);
+ 		// console.log(`buying/selling is neutered ${trend}`);	
+ 		// console.log(xTesting[i].vals);
+ 		// continue;	
 		price = stockGetEl('bankGood-'+idx+'-val').innerText.replace(/\$/,'');
 		amount = xTesting[i].stock;
 		// console.log(`   - Building: ${[i÷]} trend: ${trend} vs ${actionMiminum}.  Amount ${amount}`);
-		if(trend != 0 && Math.abs(trend)>actionMiminum){
+		if(trend != 0 && Math.abs(trend)>=actionMiminum){
+      // console.log(`  action? item:  ${i} (${xTesting[i].symbol}), trend: ${trend}, minimumaction: ${actionMiminum}`);
 
 				// buy all
 				if(trend>0 && amount===0){
-					console.log(`${new Date()}  - buying: ${i} (${xTesting[i].symbol}) - bankGood-${idx}_Max -- trend: ${trend}`);
+					// console.log(`  - buying New: ${i} (${xTesting[i].symbol}) - bankGood-${idx}_Max -- trend: ${trend}`);
 					stockGetEl('bankGood-'+idx+'_Max').click();
 
 				}
+				// try buying anyway
+				if(trend>0 && amount>0){
+					// console.log(`  - buying more?: ${i} (${xTesting[i].symbol}) - bankGood-${idx}_Max -- trend: ${trend}`);
+					stockGetEl('bankGood-'+idx+'_Max').click();
+
+				}	
+
 				// sell all
-				else if(trend<0 && amount>0 && price >20){
-					console.log(`${new Date()}   - selling: ${i} (${xTesting[i].symbol})- bankGood-${idx}_Max' -- trend: ${trend}`);
+				if(trend<0 && amount>0 && price >20){
+					// console.log(`   - selling: ${i} (${xTesting[i].symbol})- bankGood-${idx}_Max' -- trend: ${trend}`);
 					stockGetEl('bankGood-'+idx+'_-All').click();			
 				}
+				// else{console.log(`   - not selling ${i}`);}
 
 		}
 
