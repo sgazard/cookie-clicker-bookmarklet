@@ -162,7 +162,9 @@ var StockmarketStats = function(ScaleFactor,factor2,wrinklers){
 	// variables ready for use
 	var xTestingStockMarket = {},tmpString = '',tmpTotal = 0,StockTotal=0,origPurchaseAmount=0;	
 	// object for stock market
-	var xTesting=Game.Objects.Bank.minigame.goods;
+	  // nothing to do if not doable
+  if(!window.Game || !Game.Objects || ! Game.Objects.Bank || ! Game.Objects.Bank.minigame || ! Game.Objects.Bank.minigame.goods){xTesting = {};}
+	else{var xTesting=Game.Objects.Bank.minigame.goods;}
 	// total stock market, Stock Stats
 	var ret = {'stats':[],'html':'','profit':[],'loss':[],change:[]};
 	var timeNextGrimoire = GrimoireAutoClickConjure();
@@ -220,6 +222,8 @@ var GrimoireAutoClickConjure = function(){
 	// no idea why this needs to be compensated for
 	var ScaleFactor = 29;  
 	var Grimoire = Game.ObjectsById[7].minigame;
+	if(!Grimoire){return;}
+	if(!Grimoire.hasOwnProperty(magicM)){return '';}
 	var grimoireMax = Grimoire.magicM;
 	var grimoireMin = Grimoire.magic;
 	var grimoireRate = Grimoire.magicPS;
@@ -249,12 +253,21 @@ var FortuneClicker = function(){
 	}
 };
 
+BuySpecials = function(){
+	if(stockGetEl('specialPopup')){
+		if(document.querySelector('#specialPopup .optionBox a')){document.querySelector('#specialPopup .optionBox a').click();}
+	}
+}
+
 // this only changes every minute
 var stockTracker = function(){
 	if(!window.stockTrackerActionMin){
 		window.stockTrackerActionMin = 3;
 	}
-	var actionMiminum = window.stockTrackerActionMin;
+  // nothing to do if not doable
+  if(!window.Game || !Game.Objects || ! Game.Objects.Bank || ! Game.Objects.Bank.minigame || ! Game.Objects.Bank.minigame.goods){return;}
+
+  var actionMiminum = window.stockTrackerActionMin;
   var prev;
   // store a number
   var trend = 0;
@@ -265,6 +278,7 @@ var stockTracker = function(){
   // got stock data- need to analyse
   // console.log(new Date()+': attempting analysis');
   // object for stock market
+
   var xTesting=Game.Objects.Bank.minigame.goods;
   for(var i in xTesting){
   	trend = 0;
@@ -379,6 +393,8 @@ var stockGetEl = function(el){
 
 // buy stock below $5 automatically and update ticker every 2 seconds
 var StockmarketAutobuy = setInterval(StockmarketBuyBelow,2000,5);
+// auto click on santa/others as needed
+var SpecialClicker = setInterval(BuySpecials,2000);
 
 
 // run for the first time to allow UI and buttons
