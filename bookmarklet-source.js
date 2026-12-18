@@ -223,7 +223,7 @@ var GrimoireAutoClickConjure = function(){
 	var ScaleFactor = 29;  
 	var Grimoire = Game.ObjectsById[7].minigame;
 	if(!Grimoire){return;}
-	if(!Grimoire.hasOwnProperty(magicM)){return '';}
+	if(!Grimoire.hasOwnProperty('magicM')){return '';}
 	var grimoireMax = Grimoire.magicM;
 	var grimoireMin = Grimoire.magic;
 	var grimoireRate = Grimoire.magicPS;
